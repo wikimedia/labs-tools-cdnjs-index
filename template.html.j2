@@ -22,8 +22,8 @@
             padding-left: 0px;
         }
 
-        li.lib .buttons-bar {
-            padding: 8px 0px;
+        li.lib details {
+            margin: 8px 0px;
         }
 
         .center {
@@ -54,7 +54,7 @@
             <p>Collection of very useful JS / CSS libraries served in a fast, <a href="https://foundation.wikimedia.org/wiki/Privacy_policy" alt="Wikimedia Privacy Policy page">Wikimedia Privacy Policy</a> friendly way.</p>
             <p><small>Thanks to the <a href="https://github.com/cdnjs/cdnjs" alt="CDNjs repository on Github">cdnjs community</a> for maintaining and curating the libraries!. <a href="https://github.com/cdnjs/cdnjs#adding-a-new-or-updating-an-existing-library">You can add your favorite libraries too.</a></small></p>
         </div>
-        <p class="center"><small>Tip: Use your browser's search function to search! The libraries are ordered by popularity. Clicking 'Use latest' will show you the list of files distributed with the library and allows you to include them as you see fit</small></p>
+        <p class="center"><small>Tip: Use your browser's search function to search! The libraries are ordered by popularity. Clicking 'Version <var>x.y.z</var>' will show you the list of files distributed with the latest version of the library and allows you to include them as you see fit</small></p>
 
         <div id="results-container">
             <ul>
@@ -69,21 +69,20 @@
                     </h3>
 
                     <p>{{ lib.description or "" }}</p>
-                    <div class="buttons-bar">
-                          <button class="btn btn-xs btn-primary" type="button" data-toggle="collapse" data-target="#linksFor{{ lib.name|replace(".","-") }}-current" aria-expanded="false" aria-controls="linksFor{{lib.name|replace(".","-")}}-current">
-                              Use latest ({{ lib.version }})
-                          </button>
-                            {%- if lib.version in lib.assets -%}
-                              {%- set asset = lib.assets[lib.version] -%}
-                              <ul class="list-group collapse" id="linksFor{{ lib.name|replace(".","-") }}-current">
-                              {%- for endpt in asset.files -%}
-                               <li class="list-group-item">https://tools-static.wmflabs.org/cdnjs/ajax/libs/{{ lib.name }}/{{ asset.version }}/{{ endpt }}</li>
-                              {%- endfor -%}
-                              </ul>
-                            {%- else -%}
-                              <!-- {{ lib.name }} version {{ lib.version }} not found in its assets: {{ lib.assets.keys() | list | tojson }} -->
-                            {%- endif -%}
-                    </div>
+
+                    <details>
+                      <summary class="btn btn-xs btn-primary">Version {{ lib.version }}</summary>
+                      {%- if lib.version in lib.assets -%}
+                        {%- set asset = lib.assets[lib.version] -%}
+                        <ul class="list-group">
+                          {%- for endpt in asset.files -%}
+                            <li class="list-group-item">https://tools-static.wmflabs.org/cdnjs/ajax/libs/{{ lib.name }}/{{ asset.version }}/{{ endpt }}</li>
+                          {%- endfor -%}
+                        </ul>
+                      {%- else -%}
+                        <!-- {{ lib.name }} version {{ lib.version }} not found in its assets: {{ lib.assets.keys() | list | tojson }} -->
+                      {%- endif %}
+                    </details>
 
                     <div>
                     {% for keyword in lib.keywords %}
@@ -95,7 +94,5 @@
             </ul>
         </div>
     </div>
-    <script src="https://tools-static.wmflabs.org/cdnjs/ajax/libs/jquery/3.0.0/jquery.min.js"></script>
-    <script src="https://tools-static.wmflabs.org/cdnjs/ajax/libs/twitter-bootstrap/3.3.7/js/bootstrap.min.js"></script>
   </body>
 </html>
