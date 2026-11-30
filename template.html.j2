@@ -83,16 +83,6 @@
                             {%- else -%}
                               <!-- {{ lib.name }} version {{ lib.version }} not found in its assets: {{ lib.assets.keys() | list | tojson }} -->
                             {%- endif -%}
-                          <button class="btn btn-xs btn-default" type="button" data-toggle="modal" href="mod{{ lib.name }}.html" data-target="#allVersions-{{lib.name|replace(".","-")}}">
-                            Select a version
-                            <span class="caret"></span>
-                          </button>
-                          <div class="modal fade text-center" id="allVersions-{{lib.name|replace(".","-")}}">
-                            <div class="modal-dialog">
-                              <div class="modal-content">
-                              </div>
-                            </div>
-                          </div>
                     </div>
 
                     <div>
