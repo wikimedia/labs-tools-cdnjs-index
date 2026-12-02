@@ -74,12 +74,18 @@
                       <summary class="btn btn-xs btn-primary">Version {{ lib.version }} (URLs)</summary>
                       {%- if lib.version in lib.assets -%}
                         {%- set asset = lib.assets[lib.version] -%}
-                        {%- set sri = asset.sri -%}
-                        <ul class="list-group">
-                          {%- for endpt in asset.files -%}
-                            <li class="list-group-item">https://tools-static.wmflabs.org/cdnjs/ajax/libs/{{ lib.name }}/{{ asset.version }}/{{ endpt }}</li>
-                          {%- endfor -%}
-                        </ul>
+                        {%- if asset.files | length > 100 -%}
+                          Too many files to list.
+                          Please manually append the file path to <code>https://tools-static.wmflabs.org/cdnjs/ajax/libs/{{ lib.name }}/{{ asset.version }}/</code>
+                          in order to obtain the right URL.
+                        {%- else -%}
+                          {%- set sri = asset.sri -%}
+                          <ul class="list-group">
+                            {%- for endpt in asset.files -%}
+                              <li class="list-group-item">https://tools-static.wmflabs.org/cdnjs/ajax/libs/{{ lib.name }}/{{ asset.version }}/{{ endpt }}</li>
+                            {%- endfor -%}
+                          </ul>
+                        {%- endif -%}
                       {%- else -%}
                         <!-- {{ lib.name }} version {{ lib.version }} not found in its assets: {{ lib.assets.keys() | list | tojson }} -->
                       {%- endif %}
