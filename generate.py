@@ -67,8 +67,18 @@ def main():
         type=str,
         required=True,
         help=(
-            "A filename with a GitHub personal access token"
+            "A filename with a GitHub personal access token "
             "with public_repos permission"
+        ),
+    )
+    argparser.add_argument(
+        "--limit",
+        dest="limit",
+        metavar="<N>",
+        type=int,
+        help=(
+            "Only process the first N libraries returned "
+            "by the cdnjs API (useful for development)"
         ),
     )
     argparser.add_argument("outputpath", help="Path to html output")
@@ -100,6 +110,8 @@ def main():
         json_resp = resp.json()
 
     all_packages = json_resp["results"]
+    if args.limit is not None:
+        all_packages = all_packages[:args.limit]
 
     libraries = []
     for package in all_packages:
