@@ -70,43 +70,42 @@
 
                     <p>{{ lib.description or "" }}</p>
 
-                    <details>
-                      <summary class="btn btn-xs btn-primary">Version {{ lib.version }} (URLs)</summary>
-                      {%- if lib.version in lib.assets -%}
-                        {%- set asset = lib.assets[lib.version] -%}
+                    {% if lib.version in lib.assets -%}
+                      {%- set asset = lib.assets[lib.version] -%}
+                      {%- if asset.sri and asset.sri | length <= 100 -%}
+                        <details>
+                          <summary class="btn btn-xs btn-primary">Version {{ lib.version }} (HTML)</summary>
+                          <ul class="list-group">
+                            {%- for file, hash in asset.sri.items() -%}
+                              <li class="list-group-item">
+                                {%- if file.endswith('.css') -%}
+                                  <code>&lt;link rel="stylesheet" href="https://tools-static.wmflabs.org/cdnjs/ajax/libs/{{ lib.name }}/{{ asset.version }}/<b>{{ file }}</b>" integrity="{{ hash }}" crossorigin="anonymous"&gt;</code>
+                                {%- elif file.endswith('.js') or file.endswith('.cjs') or file.endswith('.mjs') -%}
+                                  <code>&lt;script src="https://tools-static.wmflabs.org/cdnjs/ajax/libs/{{ lib.name }}/{{ asset.version }}/<b>{{ file }}</b>" integrity="{{ hash }}" crossorigin="anonymous"&gt;&lt;/script&gt;</code>
+                                {%- else -%}
+                                  {{ file }} ({{ hash }})
+                                {%- endif -%}
+                              </li>
+                            {%- endfor -%}
+                          </ul>
+                        </details>
+                      {%- endif -%}
+                      <details>
+                        <summary class="btn btn-xs btn-info">Version {{ lib.version }} (URLs)</summary>
                         {%- if asset.files | length > 100 -%}
                           Too many files to list.
                           Please manually append the file path to <code>https://tools-static.wmflabs.org/cdnjs/ajax/libs/{{ lib.name }}/{{ asset.version }}/</code>
                           in order to obtain the right URL.
                         {%- else -%}
-                          {%- set sri = asset.sri -%}
                           <ul class="list-group">
                             {%- for endpt in asset.files -%}
                               <li class="list-group-item">https://tools-static.wmflabs.org/cdnjs/ajax/libs/{{ lib.name }}/{{ asset.version }}/{{ endpt }}</li>
                             {%- endfor -%}
                           </ul>
                         {%- endif -%}
-                      {%- else -%}
-                        <!-- {{ lib.name }} version {{ lib.version }} not found in its assets: {{ lib.assets.keys() | list | tojson }} -->
-                      {%- endif %}
-                    </details>
-                    {% if sri -%}
-                      <details>
-                        <summary class="btn btn-xs btn-info">Version {{ lib.version }} (HTML)</summary>
-                        <ul class="list-group">
-                          {%- for file, hash in asset.sri.items() -%}
-                            <li class="list-group-item">
-                              {%- if file.endswith('.css') -%}
-                                <code>&lt;link rel="stylesheet" href="https://tools-static.wmflabs.org/cdnjs/ajax/libs/{{ lib.name }}/{{ asset.version }}/<b>{{ file }}</b>" integrity="{{ hash }}" crossorigin="anonymous"&gt;</code>
-                              {%- elif file.endswith('.js') or file.endswith('.cjs') or file.endswith('.mjs') -%}
-                                <code>&lt;script src="https://tools-static.wmflabs.org/cdnjs/ajax/libs/{{ lib.name }}/{{ asset.version }}/<b>{{ file }}</b>" integrity="{{ hash }}" crossorigin="anonymous"&gt;&lt;/script&gt;</code>
-                              {%- else -%}
-                                {{ file }} ({{ hash }})
-                              {%- endif -%}
-                            </li>
-                          {%- endfor -%}
-                        </ul>
                       </details>
+                    {%- else -%}
+                      <!-- {{ lib.name }} version {{ lib.version }} not found in its assets: {{ lib.assets.keys() | list | tojson }} -->
                     {%- endif %}
 
                     <div>
