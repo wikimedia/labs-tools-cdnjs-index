@@ -23,7 +23,16 @@ def github_request(url, token, logger=None):
         "Authorization": "Bearer {}".format(token),
         "X-GitHub-Api-Version": "2022-11-28",
     }
-    response = requests.get(url, headers=headers)
+    try:
+        response = requests.get(url, headers=headers, timeout=10)
+    except requests.exceptions.RequestException as e:
+        if logger:
+            logger.info(
+                "GitHub request failed, sleeping for 10 s before retrying",
+                exc_info=e,
+            )
+        time.sleep(10)
+        return github_request(url, token, logger=logger)
     if response.status_code == 403:
         reset_time = response.headers["x-ratelimit-reset"]
         sleep_duration = (
