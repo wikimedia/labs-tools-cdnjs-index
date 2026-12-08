@@ -9,7 +9,6 @@ Usage
 ```
 $ pip install -r requirements.txt
 $ python generate.py \
-  --token $HOME/cdnjs-index/tokenfile \
   $HOME/public_html/
 ```
 

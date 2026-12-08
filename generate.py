@@ -8,55 +8,10 @@ to a reverse proxy of the cdnjs libraries.
 import argparse
 import logging
 import os
-import re
-import time
 import urllib.parse
 
 import jinja2
 import requests
-
-
-def github_request(url, token, logger=None):
-    """Make a request against the GitHub REST API."""
-    headers = {
-        "Accept": "application/vnd.github+json",
-        "Authorization": "Bearer {}".format(token),
-        "X-GitHub-Api-Version": "2022-11-28",
-    }
-    try:
-        response = requests.get(url, headers=headers, timeout=10)
-    except requests.exceptions.RequestException as e:
-        if logger:
-            logger.info(
-                "GitHub request failed, sleeping for 10 s before retrying",
-                exc_info=e,
-            )
-        time.sleep(10)
-        return github_request(url, token, logger=logger)
-    if response.status_code == 403:
-        reset_time = response.headers["x-ratelimit-reset"]
-        sleep_duration = (
-            float(reset_time)
-            - time.time()
-            + 10
-        )
-        if logger:
-            logger.info(
-                "GitHub returned HTTP 403, "
-                "sleeping for %.1f s until @%s (plus ten seconds)",
-                sleep_duration,
-                reset_time,
-            )
-        time.sleep(sleep_duration)
-        return github_request(url, token, logger=logger)
-    return response.json(), response.status_code
-
-
-def github_stars(user, repo, token, logger=None):
-    """Get number of github stars a repo has"""
-    url = "https://api.github.com/repos/%s/%s" % (user, repo)
-    data, _ = github_request(url, token, logger=logger)
-    return data.get("stargazers_count", 0)
 
 
 def main():
@@ -68,17 +23,6 @@ def main():
         default=0,
         dest="loglevel",
         help="Increase logging verbosity",
-    )
-    argparser.add_argument(
-        "--token",
-        dest="github_token",
-        metavar="<github_token>",
-        type=str,
-        required=True,
-        help=(
-            "A filename with a GitHub personal access token "
-            "with public_repos permission"
-        ),
     )
     argparser.add_argument(
         "--limit",
@@ -106,11 +50,6 @@ def main():
 
     with open("template.html.j2") as index_temp:
         html = jinja2.Template(index_temp.read(), autoescape=True)
-
-    with open(args.github_token) as token_file:
-        github_token = token_file.read()
-
-    github_token = github_token.strip()
 
     fields = "version,description,homepage,keywords,license,repository,author"
     upstream_url = "https://api.cdnjs.com/libraries"
@@ -154,23 +93,8 @@ def main():
         if lib["keywords"] is None:  # Found an example of this.
             lib["keywords"] = []
 
-        if package["repository"] and "github.com/" in package["repository"].get(
-            "url", ""
-        ):
-            url = package["repository"]["url"]
-        else:
-            url = None
-
-        if url is not None:
-            parts = re.sub(r"^\w+://", "", url).split("/")
-            user_name, repo_name = parts[-2], parts[-1]
-            if repo_name.endswith(".git"):
-                repo_name = repo_name[:-4]
-            logger.debug("Fetching starcount for %s/%s", user_name, repo_name)
-            lib["stars"] = github_stars(user_name, repo_name, github_token, logger=logger)
         libraries.append(lib)
 
-    libraries.sort(key=lambda lib: lib.get("stars", 0), reverse=True)
     with open(
         os.path.join(outputdir, "index.html"), "w", encoding="utf8"
     ) as index_file:
